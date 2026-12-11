@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Verify CJS & ESM entrypoints
+        run: |
+          node -e "const pkg = require('./dist/cjs/core.js'); if (typeof pkg.FaultBus !== 'function') process.exit(1);"
+          node --input-type=module -e "import { FaultBus } from './dist/esm/core.js'; if (typeof FaultBus !== 'function') process.exit(1);"
+      - run: npm pack --dry-run

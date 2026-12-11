@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "./dist/cjs",
+    "rootDir": "."
+  },
+  "include": [
+    "./index.ts",
+    "./core.ts",
+    "./types.ts",
+    "./faultBus.ts",
+    "./playwrightFaultAdapter.ts",
+    "./temporal.ts",
+    "./choiceStream.ts",
+    "./shrinker.ts",
+    "./scheduler.ts",
+    "./driver.ts",
+    "./domExplorer.ts",
+    "./domMutationGuard.ts",
+    "./virtualClock.ts",
+    "./emitter.ts"
+  ],
+  "exclude": [
+    "./**/*.test.ts",
+    "./dist"
+  ]
+}
