@@ -114,7 +114,7 @@ export function neverVisibleDuring(
 
 /**
  * Fails the exact millisecond 2+ visible DOM nodes simultaneously share the same
- * non-empty value for `attribute` (e.g. `data-annotation-id`), catching 1-frame
+ * non-empty value for `attribute` (e.g. `data-item-id`), catching 1-frame
  * transient duplicate/ghost nodes before they get cleaned up.
  */
 export function noTransientDuplicateAttribute(

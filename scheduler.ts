@@ -27,7 +27,7 @@ export interface StepContext {
 
 export interface ScheduledAction<Env> {
   readonly name: string;
-  /** Logical actor owning this action (e.g. `'notary'`, `'signer'`, `'fault-bus'`). */
+  /** Logical actor owning this action (e.g. `'alice'`, `'bob'`, `'fault-bus'`). */
   readonly actor?: string;
   /** Relative selection weight during exploration. Default `1`. */
   readonly weight?: number;

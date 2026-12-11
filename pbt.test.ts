@@ -166,7 +166,7 @@ describe('runProperty / checkProperty (stateful scheduler)', () => {
       actions: (env) => [
         {
           name: 'increment',
-          actor: 'notary',
+          actor: 'editor',
           run: (e) => {
             if (!e.locked && e.value < 5) e.value += 1;
             return { value: e.value };
@@ -174,7 +174,7 @@ describe('runProperty / checkProperty (stateful scheduler)', () => {
         },
         {
           name: 'toggle-lock',
-          actor: 'signer',
+          actor: 'viewer',
           run: (e) => {
             e.locked = !e.locked;
             return { locked: e.locked };
@@ -182,7 +182,7 @@ describe('runProperty / checkProperty (stateful scheduler)', () => {
         },
         {
           name: 'reset',
-          actor: 'notary',
+          actor: 'editor',
           run: (e) => {
             e.value = 0;
             e.requestedReset = false;
@@ -218,7 +218,7 @@ describe('runProperty / checkProperty (stateful scheduler)', () => {
       actions: () => [
         {
           name: 'noop-noise',
-          actor: 'notary',
+          actor: 'editor',
           weight: 3,
           run: (e, choices) => {
             e.noise = choices.int(0, 50);
@@ -235,7 +235,7 @@ describe('runProperty / checkProperty (stateful scheduler)', () => {
         },
         {
           name: 'middle-step',
-          actor: 'signer',
+          actor: 'viewer',
           run: (e) => {
             if (e.armed) e.stepped = true;
             return { stepped: e.stepped };
@@ -304,7 +304,7 @@ describe('runProperty / checkProperty (stateful scheduler)', () => {
       actions: () => [
         {
           name: 'submit',
-          actor: 'notary',
+          actor: 'editor',
           run: (e) => {
             e.submitted = true;
           },

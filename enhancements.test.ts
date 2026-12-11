@@ -39,7 +39,7 @@ describe('VirtualClock & shrinkable advance-time actions', () => {
       actions: (env) => [
         {
           name: 'start-handoff',
-          actor: 'signer',
+          actor: 'client',
           weight: 2,
           run: (e) => {
             if (e.startedAt === null) {
@@ -94,7 +94,7 @@ describe('attachPageInvariants (Hybrid Mode + MutationObserver + Bypass Guard)',
   it('catches 1-frame transient coexistence flashes, duplicate attributes, and forbidden bypass globals via JSDOM', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html><body></body></html>', {
-      url: 'http://app.local/customer/credential-analysis',
+      url: 'http://app.local/customer/checkout',
       runScripts: 'outside-only',
     });
     const w = dom.window;
@@ -128,18 +128,18 @@ describe('attachPageInvariants (Hybrid Mode + MutationObserver + Bypass Guard)',
       const guard = await attachPageInvariants(fakePage as unknown as Page, {
         domRules: [
           neverCoexist(
-            '[data-testid="signing-room-entry-status"]',
+            '[data-testid="redirect-status"]',
             '[data-testid="customer-required-media-modal"]',
             { reason: 'reconnect-modal-flashed-during-redirect' },
           ),
           neverVisibleDuring('[data-testid="fatal-banner"]', {
-            urlPattern: /credential-analysis/,
-            reason: 'fatal-banner-on-credential-screen',
+            urlPattern: /checkout/,
+            reason: 'fatal-banner-on-checkout-screen',
           }),
-          noTransientDuplicateAttribute('data-annotation-id'),
+          noTransientDuplicateAttribute('data-item-id'),
         ],
-        forbidGlobals: ['__E2E_BYPASS_CUSTOMER_REQUIRED_MEDIA__'],
-        traceTag: 'SIGNER-HYBRID',
+        forbidGlobals: ['__DEV_BYPASS_AUTH__'],
+        traceTag: 'APP-HYBRID',
       });
 
       // 1. Healthy state passes
@@ -148,7 +148,7 @@ describe('attachPageInvariants (Hybrid Mode + MutationObserver + Bypass Guard)',
       // 2. Simulate a 1-frame transient flash: both redirect spinner & reconnect modal appear,
       // then the modal is IMMEDIATELY removed before assertHealthy() is called!
       const spinner = w.document.createElement('div');
-      spinner.setAttribute('data-testid', 'signing-room-entry-status');
+      spinner.setAttribute('data-testid', 'redirect-status');
       markVisible(spinner);
       const modal = w.document.createElement('div');
       modal.setAttribute('data-testid', 'customer-required-media-modal');
@@ -167,32 +167,32 @@ describe('attachPageInvariants (Hybrid Mode + MutationObserver + Bypass Guard)',
       } catch (err) {
         const error = err as PageInvariantViolationError;
         expect(error.causalSummary).toMatch(
-          /^\[SIGNER-HYBRID-TRACE\] 1 \[FAIL\] reason=reconnect-modal-flashed-during-redirect/,
+          /^\[APP-HYBRID-TRACE\] 1 \[FAIL\] reason=reconnect-modal-flashed-during-redirect/,
         );
       }
 
-      // 3. Transient duplicate attribute (2 nodes with same data-annotation-id, then removed)
+      // 3. Transient duplicate attribute (2 nodes with same data-item-id, then removed)
       const dup1 = w.document.createElement('div');
-      dup1.setAttribute('data-annotation-id', 'sig-1');
+      dup1.setAttribute('data-item-id', 'sig-1');
       markVisible(dup1);
       const dup2 = w.document.createElement('div');
-      dup2.setAttribute('data-annotation-id', 'sig-1');
+      dup2.setAttribute('data-item-id', 'sig-1');
       markVisible(dup2);
       w.document.body.append(dup1, dup2);
       await Promise.resolve();
       dup2.remove();
 
       // 4. Forbidden bypass global silently flipped on
-      (globalThis as Record<string, unknown>).__E2E_BYPASS_CUSTOMER_REQUIRED_MEDIA__ = true;
+      (globalThis as Record<string, unknown>).__DEV_BYPASS_AUTH__ = true;
       const violations = await guard.getViolations();
       const reasons = violations.map((v) => v.reason);
       expect(reasons).toContain('reconnect-modal-flashed-during-redirect');
-      expect(reasons).toContain('transient-duplicate-data-annotation-id');
+      expect(reasons).toContain('transient-duplicate-data-item-id');
       expect(reasons).toContain('forbidden-bypass-global-active');
 
       await guard.dispose();
     } finally {
-      delete (globalThis as Record<string, unknown>).__E2E_BYPASS_CUSTOMER_REQUIRED_MEDIA__;
+      delete (globalThis as Record<string, unknown>).__DEV_BYPASS_AUTH__;
       (global as any).window = previousWindow;
       (global as any).document = previousDocument;
       (global as any).MutationObserver = previousMutationObserver;

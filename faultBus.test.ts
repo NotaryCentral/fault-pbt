@@ -8,21 +8,21 @@ import {
 
 describe('matchesUrl', () => {
   it('supports glob patterns without false-matching third-party /api/ hosts', () => {
-    expect(matchesUrl('http://localhost:8080/api/v1/signings', '**/api/v1/**')).toBe(true);
+    expect(matchesUrl('http://localhost:8080/api/v1/orders', '**/api/v1/**')).toBe(true);
     expect(
       matchesUrl(
         'https://maps.googleapis.com/maps/api/js?libraries=places&key=test',
         '**/api/v1/**',
       ),
     ).toBe(false);
-    expect(matchesUrl('http://localhost:8080/api/v1/signings/123', '**/signings/*')).toBe(true);
-    expect(matchesUrl('http://localhost:8080/api/v1/signings/123/extra', '**/signings/*')).toBe(
+    expect(matchesUrl('http://localhost:8080/api/v1/orders/123', '**/orders/*')).toBe(true);
+    expect(matchesUrl('http://localhost:8080/api/v1/orders/123/extra', '**/orders/*')).toBe(
       false,
     );
   });
 
   it('supports substring, RegExp, and predicate matchers', () => {
-    expect(matchesUrl('http://localhost:8080/api/v1/rooms', '/api/v1/rooms')).toBe(true);
+    expect(matchesUrl('http://localhost:8080/api/v1/items', '/api/v1/items')).toBe(true);
     expect(matchesUrl('https://api.stripe.com/v1/charges', /stripe\.com/)).toBe(true);
     expect(matchesUrl('http://localhost/custom', (u) => u.endsWith('/custom'))).toBe(true);
   });
@@ -50,7 +50,7 @@ describe('FaultBus (in-process transport)', () => {
     bus.pause();
     const paused = await dispatchThroughFaultBus(
       bus,
-      { url: 'http://localhost:8080/api/v1/signings', method: 'GET' },
+      { url: 'http://localhost:8080/api/v1/orders', method: 'GET' },
       () => ({ status: 200, body: { ok: true } }),
     );
     expect(paused.aborted).toBe(false);
@@ -59,7 +59,7 @@ describe('FaultBus (in-process transport)', () => {
     bus.resume();
     const aborted = await dispatchThroughFaultBus(
       bus,
-      { url: 'http://localhost:8080/api/v1/signings', method: 'GET' },
+      { url: 'http://localhost:8080/api/v1/orders', method: 'GET' },
       () => ({ status: 200, body: { ok: true } }),
     );
     expect(aborted.aborted).toBe(true);
@@ -72,7 +72,7 @@ describe('FaultBus (in-process transport)', () => {
 
     const rule = bus.addRule({
       id: 'one-shot-503',
-      url: '**/annotation-commands/batch',
+      url: '**/commands/batch',
       method: 'POST',
       when: (req) => (req.body as any)?.op === 'target',
       probability: 0.5,
@@ -86,7 +86,7 @@ describe('FaultBus (in-process transport)', () => {
     // Wrong payload -> passes
     const ignored = await dispatchThroughFaultBus(
       bus,
-      { url: 'http://localhost/annotation-commands/batch', method: 'POST', body: { op: 'other' } },
+      { url: 'http://localhost/commands/batch', method: 'POST', body: { op: 'other' } },
       () => ({ status: 200, body: { ok: true } }),
     );
     expect(ignored.status).toBe(200);
@@ -96,7 +96,7 @@ describe('FaultBus (in-process transport)', () => {
     roll = 0.8;
     const skipped = await dispatchThroughFaultBus(
       bus,
-      { url: 'http://localhost/annotation-commands/batch', method: 'POST', body: { op: 'target' } },
+      { url: 'http://localhost/commands/batch', method: 'POST', body: { op: 'target' } },
       () => ({ status: 200, body: { ok: true } }),
     );
     expect(skipped.status).toBe(200);
@@ -106,7 +106,7 @@ describe('FaultBus (in-process transport)', () => {
     roll = 0.1;
     const hit = await dispatchThroughFaultBus(
       bus,
-      { url: 'http://localhost/annotation-commands/batch', method: 'POST', body: { op: 'target' } },
+      { url: 'http://localhost/commands/batch', method: 'POST', body: { op: 'target' } },
       () => ({ status: 200, body: { ok: true } }),
     );
     expect(hit.status).toBe(503);
@@ -116,7 +116,7 @@ describe('FaultBus (in-process transport)', () => {
     // maxHits exhausted -> passes
     const after = await dispatchThroughFaultBus(
       bus,
-      { url: 'http://localhost/annotation-commands/batch', method: 'POST', body: { op: 'target' } },
+      { url: 'http://localhost/commands/batch', method: 'POST', body: { op: 'target' } },
       () => ({ status: 200, body: { ok: true } }),
     );
     expect(after.status).toBe(200);
