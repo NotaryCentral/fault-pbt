@@ -142,3 +142,24 @@ npm run build
 ## License
 
 [MIT](./LICENSE)
+
+## Async state handoffs
+
+`exerciseAsyncHandoff` forces an intervening state change while an operation is
+held. Its adapter supplies begin/release/settle/observe/dispose boundaries; the
+application keeps its real state and merge implementation. Assertions receive
+before, intervening and after observations. Observe detached owner and consumer
+snapshots and check independently specified outcomes, including explicit deletions.
+
+`createAsyncHandoffAction` wraps a complete race as a named scheduler action for
+`runProperty`: the shrinker retains the causal begin/change/release sequence.
+For fully interleaved multiple operations, use separate existing scheduler actions
+and temporal invariants instead. Adapters must bound their waits; the helper does
+not cancel arbitrary promises. Begin owns cleanup if it fails before returning a
+handle. Dispose runs after later failures and must release pending work.
+
+See [the synthetic executable example](examples/04-async-handoff.ts) and the
+[async-state-handoff skill](skills/async-state-handoff/SKILL.md). The example's
+stale variant deliberately drops an intervening field; it is a negative control,
+not a claim of coverage against an external application. Copy the skill folder
+into your agent's skills directory, or read it directly from this checkout.

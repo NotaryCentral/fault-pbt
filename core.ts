@@ -120,3 +120,11 @@ export {
   type ManualVirtualClockOptions,
   type VirtualClock,
 } from './virtualClock';
+
+export {
+  exerciseAsyncHandoff,
+  createAsyncHandoffAction,
+  type AsyncHandoffAdapter,
+  type HandoffMutation,
+  type HandoffEvidence,
+} from './asyncHandoff';
